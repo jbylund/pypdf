@@ -89,7 +89,7 @@ class TextStateParams:
         self.displaced_tx = self.displaced_transform()[4]
         self.tx = self.transform[4]
         self.ty = self.render_transform()[5]
-        self.space_tx = round(self.word_tx(self.font.space_char), 3)
+        self.space_tx = round(self.word_tx(self.font.space_char or ""), 3)
         if self.space_tx < 1e-6:
             # if the " " char is assigned 0 width (e.g. for fine tuned spacing
             # with TJ int operators a la crazyones.pdf), calculate space_tx as
@@ -149,10 +149,11 @@ class TextStateParams:
             else:
                 width += self.font.get_text_width(char)
 
+        space_count = word.count(self.font.space_char) if self.font.space_char is not None else 0
         return (
             (self.font_size * ((width - td_offset) / 1000.0))
             + len(word) * self.Tc
-            + word.count(self.font.space_char) * self.Tw
+            + space_count * self.Tw
         ) * (self.Tz / 100.0)
 
     @staticmethod
