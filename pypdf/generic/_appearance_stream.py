@@ -166,7 +166,7 @@ class TextStreamAppearance(BaseStreamAppearance):
                         WidthWordGlyphs(
                             width=current_line_width,
                             word=" ".join(map(attrgetter("word"), current_line_words)),
-                            glyphs=font.space_char.join(map(attrgetter("glyphs"), current_line_words))
+                            glyphs=(font.space_char or " ").join(map(attrgetter("glyphs"), current_line_words))
                         )
                     )
                     current_line_words = [width_word_glyphs]
@@ -190,7 +190,7 @@ class TextStreamAppearance(BaseStreamAppearance):
                 wrapped_lines.append(WidthWordGlyphs(
                     width=current_line_width,
                     word=" ".join(map(attrgetter("word"), current_line_words)),
-                    glyphs=font.space_char.join(map(attrgetter("glyphs"), current_line_words))
+                    glyphs=(font.space_char or " ").join(map(attrgetter("glyphs"), current_line_words))
                 ))
                 current_line_words = []
                 current_line_width = 0

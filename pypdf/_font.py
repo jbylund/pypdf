@@ -138,7 +138,7 @@ class Font:
     font_descriptor: FontDescriptor = field(default_factory=FontDescriptor)
     character_widths: dict[str, int] = field(default_factory=lambda: {"default": 500})
     space_width: float | int = 250
-    space_char: str = " "
+    space_char: str | None = " "
     interpretable: bool = True
 
     @staticmethod
@@ -250,7 +250,16 @@ class Font:
     def _get_space_char(
         encoding: str | dict[int, str],
         character_map: dict[Any, Any],
-    ) -> str:
+    ) -> str | None:
+        """
+        Find the character code representing a space glyph.
+
+        Returns ``None`` when no space glyph can be identified, e.g. for a CID
+        font whose ``/ToUnicode`` map never assigns a CID to U+0020 because the
+        space glyph is never drawn. Callers must not treat the literal ``" "``
+        (chr(32)) as a stand-in for an unresolved CID: for composite fonts, CID
+        32 has no special meaning and may be some unrelated glyph.
+        """
         space_char = " "
         if isinstance(encoding, dict):
             for char_code, char_str in encoding.items():
@@ -261,10 +270,10 @@ class Font:
             if char_str == space_char:
                 return str(glyph_id)
 
-        return space_char
+        return None
 
     @staticmethod
-    def _add_default_width(current_widths: dict[str, int], flags: int, space_char: str) -> None:
+    def _add_default_width(current_widths: dict[str, int], flags: int, space_char: str | None) -> None:
         if not current_widths:
             current_widths["default"] = 500
             return
@@ -286,9 +295,9 @@ class Font:
     def _add_space_width(
         character_widths: dict[str, int],
         flags: int,
-        space_char: str
+        space_char: str | None
     ) -> int:
-        space_width = character_widths.get(space_char, 0)
+        space_width = character_widths.get(space_char, 0) if space_char is not None else 0
         if space_width != 0:
             return space_width
 
